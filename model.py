@@ -188,3 +188,25 @@ class Game:
         self.state = RoundState.PLAYER_TURN
         self.message = "Your turn: Hit or Stand?"
         self.scoreboard.update_totals(self.player_hand, self.dealer_hand)
+
+    # highest total not over 21 wins, equal totals are a push
+    def decide_result(self):
+        player = self.player_hand.value()
+        dealer = self.dealer_hand.value()
+        if player > 21:
+            return Result.DEALER_WIN, "Player busts. Dealer wins!"
+        if dealer > 21:
+            return Result.PLAYER_WIN, "Dealer busts. Player wins!"
+        if player > dealer:
+            return Result.PLAYER_WIN, f"Player wins {player} to {dealer}!"
+        if dealer > player:
+            return Result.DEALER_WIN, f"Dealer wins {dealer} to {player}."
+        return Result.PUSH, f"Push: both have {player}."
+
+    # reveals the dealer card, saves the result and updates the scoreboard
+    def finish_round(self):
+        self.dealer_hand.reveal_all()
+        self.result, self.message = self.decide_result()
+        self.state = RoundState.ROUND_OVER
+        self.scoreboard.update_totals(self.player_hand, self.dealer_hand)
+        self.scoreboard.record(self.result)
