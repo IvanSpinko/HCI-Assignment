@@ -17,3 +17,30 @@ pip install -r requirements.txt
 ```
 python main.py
 ```
+
+Other commands:
+
+```
+python console_game.py           # play in the console
+python -m unittest test_model.py # run the logic tests
+```
+
+## Project structure
+
+| File | What it is |
+|------|------------|
+| `main.py` | Starts the application. |
+| `main_window.py` | Main window (UI). |
+| `model.py` | Game logic, no PyQt code. |
+| `console_game.py` | Console version of the game for checking the logic. |
+| `test_model.py` | Tests for the game logic. |
+| `assets/` | Card images and icons. |
+
+## Game rules
+
+- Cards 2-10 are worth their number, J Q K are worth 10, Ace is 1 or 11.
+- Player and dealer get two cards each, one dealer card is face down.
+- The player can Hit (take a card) or Stand (stop).
+- Over 21 is a bust and loses.
+- The dealer takes cards while the total is under 17.
+- The higher total wins, equal totals are a push (tie).
