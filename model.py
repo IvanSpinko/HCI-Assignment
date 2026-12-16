@@ -66,3 +66,48 @@ class Deck:
 
     def __len__(self):
         return len(self.cards)
+
+
+# cards of the player or the dealer
+class Hand:
+
+    def __init__(self):
+        self.cards = []
+
+    def add(self, card):
+        self.cards.append(card)
+
+    def clear(self):
+        self.cards = []
+
+    # used when the dealer shows the hidden card
+    def reveal_all(self):
+        for card in self.cards:
+            card.reveal()
+
+    # Aces count as 11, then as 1 while the total is over 21
+    @staticmethod
+    def best_total(cards):
+        total = sum(card.value() for card in cards)
+        aces = sum(1 for card in cards if card.rank == "A")
+        while total > 21 and aces > 0:
+            total -= 10
+            aces -= 1
+        return total
+
+    # total of all cards, hidden ones included
+    def value(self):
+        return Hand.best_total(self.cards)
+
+    # total of face up cards only
+    def visible_value(self):
+        return Hand.best_total([card for card in self.cards if card.face_up])
+
+    def is_bust(self):
+        return self.value() > 21
+
+    def __len__(self):
+        return len(self.cards)
+
+    def __str__(self):
+        return " ".join(str(card) for card in self.cards)
