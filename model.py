@@ -1,6 +1,7 @@
 # Game logic for 21 (no PyQt here, the UI only calls the Game methods).
 
 import random
+from enum import Enum
 
 # suit name -> symbol shown on screen
 SUITS = {"spades": "♠", "hearts": "♥", "diamonds": "♦", "clubs": "♣"}
@@ -111,3 +112,18 @@ class Hand:
 
     def __str__(self):
         return " ".join(str(card) for card in self.cards)
+
+
+# stages of a round (the UI uses them to enable buttons)
+class RoundState(Enum):
+    NOT_STARTED = "not started"
+    PLAYER_TURN = "player turn"
+    DEALER_TURN = "dealer turn"
+    ROUND_OVER = "round over"
+
+
+# result of a finished round
+class Result(Enum):
+    PLAYER_WIN = "player win"
+    DEALER_WIN = "dealer win"
+    PUSH = "push"  # tie
