@@ -1,5 +1,7 @@
 # Game logic for 21 (no PyQt here, the UI only calls the Game methods).
 
+import random
+
 # suit name -> symbol shown on screen
 SUITS = {"spades": "♠", "hearts": "♥", "diamonds": "♦", "clubs": "♣"}
 RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
@@ -37,3 +39,30 @@ class Card:
         if not self.face_up:
             return "??"
         return self.rank + self.symbol()
+
+
+# standard deck of 52 cards
+class Deck:
+
+    def __init__(self):
+        self.cards = []
+        self.build()
+        self.shuffle()
+
+    def build(self):
+        self.cards = [Card(rank, suit) for suit in SUITS for rank in RANKS]
+
+    def shuffle(self):
+        random.shuffle(self.cards)
+
+    # takes the top card (makes a new deck if it is empty)
+    def draw(self, face_up=True):
+        if not self.cards:
+            self.build()
+            self.shuffle()
+        card = self.cards.pop()
+        card.face_up = face_up
+        return card
+
+    def __len__(self):
+        return len(self.cards)
