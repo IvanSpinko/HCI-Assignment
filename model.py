@@ -189,6 +189,10 @@ class Game:
         self.message = "Your turn: Hit or Stand?"
         self.scoreboard.update_totals(self.player_hand, self.dealer_hand)
 
+        # 21 cannot be beaten, so the player stands automatically
+        if self.player_hand.value() == 21:
+            self.stand()
+
     # highest total not over 21 wins, equal totals are a push
     def decide_result(self):
         player = self.player_hand.value()
@@ -235,3 +239,28 @@ class Game:
     def play_dealer(self):
         while self.state == RoundState.DEALER_TURN:
             self.dealer_step()
+
+    # bust ends the round at once, 21 stands automatically
+    def hit(self):
+        if self.state != RoundState.PLAYER_TURN:
+            return
+        self.player_hand.add(self.deck.draw())
+        self.scoreboard.update_totals(self.player_hand, self.dealer_hand)
+        if self.player_hand.is_bust():
+            self.finish_round()
+        elif self.player_hand.value() == 21:
+            self.stand()
+
+    def stand(self):
+        if self.state != RoundState.PLAYER_TURN:
+            return
+        self.start_dealer_turn()
+        if self.dealer_auto_play:
+            self.play_dealer()
+
+    # True while Hit and Stand can be used
+    def can_hit(self):
+        return self.state == RoundState.PLAYER_TURN
+
+    def is_round_over(self):
+        return self.state == RoundState.ROUND_OVER
