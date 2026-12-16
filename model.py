@@ -157,3 +157,34 @@ class Scoreboard:
 
     def reset(self):
         self.__init__()
+
+
+# one game: deck, hands, round state and scoreboard
+class Game:
+
+    # dealer_auto_play=False lets the UI call dealer_step() itself (e.g. with a QTimer)
+    def __init__(self, dealer_auto_play=True):
+        self.dealer_auto_play = dealer_auto_play
+        self.deck = Deck()
+        self.player_hand = Hand()
+        self.dealer_hand = Hand()
+        self.scoreboard = Scoreboard()
+        self.state = RoundState.NOT_STARTED
+        self.result = None  # set when the round is over
+        self.message = "Press New Round to start."  # status text for the UI
+
+    # new shuffled deck, two cards each, dealer's second card face down
+    def new_round(self):
+        self.deck = Deck()
+        self.player_hand.clear()
+        self.dealer_hand.clear()
+        self.result = None
+
+        self.player_hand.add(self.deck.draw())
+        self.dealer_hand.add(self.deck.draw())
+        self.player_hand.add(self.deck.draw())
+        self.dealer_hand.add(self.deck.draw(face_up=False))
+
+        self.state = RoundState.PLAYER_TURN
+        self.message = "Your turn: Hit or Stand?"
+        self.scoreboard.update_totals(self.player_hand, self.dealer_hand)
