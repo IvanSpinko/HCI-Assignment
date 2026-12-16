@@ -210,3 +210,28 @@ class Game:
         self.state = RoundState.ROUND_OVER
         self.scoreboard.update_totals(self.player_hand, self.dealer_hand)
         self.scoreboard.record(self.result)
+
+    def start_dealer_turn(self):
+        self.state = RoundState.DEALER_TURN
+        self.dealer_hand.reveal_all()
+        self.message = "Dealer's turn..."
+        self.scoreboard.update_totals(self.player_hand, self.dealer_hand)
+
+    # dealer hits below 17 and stands on 17 or more
+    def dealer_should_hit(self):
+        return self.dealer_hand.value() < 17
+
+    # one dealer move, returns True if a card was taken
+    def dealer_step(self):
+        if self.state != RoundState.DEALER_TURN:
+            return False
+        if self.dealer_should_hit():
+            self.dealer_hand.add(self.deck.draw())
+            self.scoreboard.update_totals(self.player_hand, self.dealer_hand)
+            return True
+        self.finish_round()
+        return False
+
+    def play_dealer(self):
+        while self.state == RoundState.DEALER_TURN:
+            self.dealer_step()
