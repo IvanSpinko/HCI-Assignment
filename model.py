@@ -127,3 +127,33 @@ class Result(Enum):
     PLAYER_WIN = "player win"
     DEALER_WIN = "dealer win"
     PUSH = "push"  # tie
+
+
+# hand totals of the current round and counts of finished rounds
+class Scoreboard:
+
+    def __init__(self):
+        self.player_total = 0
+        self.dealer_total = 0  # face up cards only until the reveal
+        self.wins = 0
+        self.losses = 0
+        self.pushes = 0
+
+    def update_totals(self, player_hand, dealer_hand):
+        self.player_total = player_hand.value()
+        self.dealer_total = dealer_hand.visible_value()
+
+    # counts one finished round
+    def record(self, result):
+        if result == Result.PLAYER_WIN:
+            self.wins += 1
+        elif result == Result.DEALER_WIN:
+            self.losses += 1
+        elif result == Result.PUSH:
+            self.pushes += 1
+
+    def rounds_played(self):
+        return self.wins + self.losses + self.pushes
+
+    def reset(self):
+        self.__init__()
