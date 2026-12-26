@@ -10,13 +10,20 @@ from PyQt6.QtWidgets import (
 )
 
 from card_widget import HandWidget
-from model import Game
+from model import Game, Result
 
 # folder with card images and icons, the path works on any computer
 ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 
-# in a window smaller than usual goes to the second row
+# in a window smaller than this New Round goes to the second row
 NARROW_WIDTH = 520
+
+# banner colour for every result
+BANNER_COLORS = {
+    Result.PLAYER_WIN: "#1e8449",  
+    Result.DEALER_WIN: "#c0392b",  
+    Result.PUSH: "#616a6b", 
+}
 
 # setting colours and fonts of the window
 STYLE = """
@@ -86,7 +93,7 @@ class MainWindow(QMainWindow):
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         return label
 
-    # putting the buttons in one row or in two rows if we have a lack of scape
+    # puts the buttons in one row, or in two rows in a narrow window
     def place_buttons(self):
         self.button_grid.addWidget(self.hit_button, 0, 0)
         self.button_grid.addWidget(self.stand_button, 0, 1)
@@ -124,7 +131,16 @@ class MainWindow(QMainWindow):
         self.player_label.setText(f"You: {board.player_total}")
         self.dealer_cards.show_hand(self.game.dealer_hand)
         self.player_cards.show_hand(self.game.player_hand)
-        self.banner.setText(self.game.message)
+        self.show_banner()
 
         self.hit_button.setEnabled(self.game.can_hit())
         self.stand_button.setEnabled(self.game.can_hit())
+
+    # showing the game message with a colour when the round is over
+    def show_banner(self):
+        color = BANNER_COLORS.get(self.game.result, "transparent")
+        self.banner.setText(self.game.message)
+        self.banner.setStyleSheet(
+            f"background-color: {color}; border-radius: 8px;"
+            "padding: 10px; font-size: 20px; font-weight: bold;"
+        )
