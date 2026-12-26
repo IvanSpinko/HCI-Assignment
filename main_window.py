@@ -5,12 +5,28 @@
 import os
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QLabel, QMainWindow, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QGridLayout, QLabel, QMainWindow, QPushButton, QVBoxLayout, QWidget,
+)
 
+from card_widget import HandWidget
 from model import Game
 
 # folder with card images and icons, the path works on any computer
 ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+
+# setting colours and fonts of the window
+STYLE = """
+QMainWindow { background-color: #173f2f; }
+QLabel { color: white; font-size: 17px; }
+QPushButton {
+    background-color: #f4d03f; color: black;
+    border-radius: 8px; padding: 10px;
+    font-size: 17px; font-weight: bold;
+}
+QPushButton:hover { background-color: #f7dc6f; }
+QPushButton:disabled { background-color: #3d5a4d; color: #a9b8b0; }
+"""
 
 
 # single window of the game
@@ -21,37 +37,79 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.game = Game()
         self.setWindowTitle("Game of 21")
+        self.setStyleSheet(STYLE)
         self.resize(900, 700)
         self.build_ui()
         self.refresh()
 
     # creates the widgets and layouts
-    # TODO: dealer area, player area, scoreboard, Hit / Stand / New Round buttons, result text
     def build_ui(self):
+        self.score_label = self.make_label()
+        self.dealer_label = self.make_label()
+        self.dealer_cards = HandWidget(ASSETS_DIR)
+        self.banner = self.make_label()
+        self.player_label = self.make_label()
+        self.player_cards = HandWidget(ASSETS_DIR)
+        #hit button
+        self.hit_button = QPushButton("Hit")
+        #stand button
+        self.hit_button.clicked.connect(self.on_hit)
+        self.stand_button = QPushButton("Stand")
+        self.stand_button.clicked.connect(self.on_stand)
+        self.new_round_button = QPushButton("New Round")
+        self.new_round_button.clicked.connect(self.on_new_round)
+       
+        self.button_grid = QGridLayout()
+        self.button_grid.addWidget(self.hit_button, 0, 0)
+        self.button_grid.addWidget(self.stand_button, 0, 1)
+        self.button_grid.addWidget(self.new_round_button, 0, 2)
+
+        # number 1 means that the cards take all the free space
+        layout = QVBoxLayout()
+        layout.addWidget(self.score_label)
+        layout.addWidget(self.dealer_label)
+        layout.addWidget(self.dealer_cards, 1)
+        layout.addWidget(self.banner)
+        layout.addWidget(self.player_label)
+        layout.addWidget(self.player_cards, 1)
+        layout.addLayout(self.button_grid)
+
         central = QWidget()
-        layout = QVBoxLayout(central)
-        placeholder = QLabel("Game of 21\nThe game window will be built here.")
-        placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(placeholder)
+        central.setLayout(layout)
         self.setCentralWidget(central)
 
-    # Hit button: the player takes a card
+    # making an empty label with the text in the centre
+    def make_label(self):
+        label = QLabel()
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        return label
+
+    # hit button: the player takes a card
     def on_hit(self):
         self.game.hit()
         self.refresh()
 
-    # Stand button: the player stops and the dealer plays
+    # stand button: the player stops and the dealer plays
     def on_stand(self):
         self.game.stand()
         self.refresh()
 
-    # New Round button: deals new cards
+    # new Round button: deals new cards
     def on_new_round(self):
         self.game.new_round()
         self.refresh()
 
     # shows the current game state on screen
-    # TODO: show the cards, the totals from self.game.scoreboard and self.game.message,
-    # enable Hit and Stand only when self.game.can_hit() is True
     def refresh(self):
-        pass
+        board = self.game.scoreboard
+        self.score_label.setText(
+            f"Wins: {board.wins}  Losses: {board.losses}  Pushes: {board.pushes}"
+        )
+        self.dealer_label.setText(f"Dealer: {board.dealer_total}")
+        self.player_label.setText(f"You: {board.player_total}")
+        self.dealer_cards.show_hand(self.game.dealer_hand)
+        self.player_cards.show_hand(self.game.player_hand)
+        self.banner.setText(self.game.message)
+
+        self.hit_button.setEnabled(self.game.can_hit())
+        self.stand_button.setEnabled(self.game.can_hit())
