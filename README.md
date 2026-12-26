@@ -31,10 +31,11 @@ python -m unittest test_model.py # run the logic tests
 |------|------------|
 | `main.py` | Starts the application. |
 | `main_window.py` | Main window (UI). |
+| `card_widget.py` | Card and hand widgets that draw the card images. |
 | `model.py` | Game logic, no PyQt code. |
 | `console_game.py` | Console version of the game for checking the logic. |
 | `test_model.py` | Tests for the game logic. |
-| `assets/` | Card images and icons. |
+| `assets/` | Card images and icons, sources are in `image_sources.md`. |
 
 ## Game rules
 
