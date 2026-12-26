@@ -49,3 +49,50 @@ class CardWidget(QLabel):
                 Qt.AspectRatioMode.KeepAspectRatio,
                 Qt.TransformationMode.SmoothTransformation,
             ))
+
+    # showing all cards of one hand
+class HandWidget(QWidget):
+
+    def __init__(self, images_dir):
+        super().__init__()
+        self.images_dir = images_dir
+        self.cards = []
+        self.setMinimumSize(300, 90)
+        self.grid = QGridLayout()
+        self.grid.setContentsMargins(0, 0, 0, 0)
+        self.grid.setSpacing(8)
+        self.grid.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.setLayout(self.grid)
+
+    # removing the old cards and adds the new ones
+    def show_hand(self, hand):
+        for card_widget in self.cards:
+            self.grid.removeWidget(card_widget)
+            card_widget.hide()
+            card_widget.deleteLater()
+        self.cards = []
+        for card in hand.cards:
+            self.cards.append(CardWidget(card, self.images_dir))
+        self.place_cards()
+
+    # puts the cards in one row if no space using 2nd row
+    def place_cards(self):
+        if not self.cards:
+            return
+        rows = 1
+        if self.width() / len(self.cards) < 70:
+            rows = 2
+        columns = (len(self.cards) + rows - 1) // rows
+
+        # putting biggesy height that fits, but not more than 240
+        height_limit = self.height() // rows - 8
+        width_limit = self.width() // columns - 8
+        height = min(height_limit, int(width_limit / 0.7), 240)
+
+        for i, card_widget in enumerate(self.cards):
+            card_widget.set_card_height(height)
+            self.grid.addWidget(card_widget, i // columns, i % columns)
+
+    # Qt calls this when the window size changes
+    def resizeEvent(self, event):
+        self.place_cards()
