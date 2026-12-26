@@ -4,13 +4,13 @@
 
 import os
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import (
     QGridLayout, QLabel, QMainWindow, QPushButton, QVBoxLayout, QWidget,
 )
 
 from card_widget import HandWidget
-from model import Game, Result
+from model import Game, Result, RoundState
 
 # folder with card images and icons, the path works on any computer
 ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
@@ -20,9 +20,9 @@ NARROW_WIDTH = 520
 
 # banner colour for every result
 BANNER_COLORS = {
-    Result.PLAYER_WIN: "#1e8449",  
-    Result.DEALER_WIN: "#c0392b",  
-    Result.PUSH: "#616a6b", 
+    Result.PLAYER_WIN: "#1e8449",  # green
+    Result.DEALER_WIN: "#c0392b",  # red
+    Result.PUSH: "#616a6b",  # grey
 }
 
 # setting colours and fonts of the window
@@ -45,7 +45,11 @@ class MainWindow(QMainWindow):
     # creates the window and the game model
     def __init__(self):
         super().__init__()
-        self.game = Game()
+        self.game = Game(dealer_auto_play=False)
+        # the dealer makes one move every 900 milliseconds
+        self.dealer_timer = QTimer()
+        self.dealer_timer.setInterval(900)
+        self.dealer_timer.timeout.connect(self.on_dealer_step)
         self.setWindowTitle("Game of 21")
         self.setStyleSheet(STYLE)
         self.resize(900, 700)
@@ -121,6 +125,11 @@ class MainWindow(QMainWindow):
         self.game.new_round()
         self.refresh()
 
+    # timer for dealer 
+    def on_dealer_step(self):
+        self.game.dealer_step()
+        self.refresh()
+
     # shows the current game state on screen
     def refresh(self):
         board = self.game.scoreboard
@@ -136,7 +145,15 @@ class MainWindow(QMainWindow):
         self.hit_button.setEnabled(self.game.can_hit())
         self.stand_button.setEnabled(self.game.can_hit())
 
-    # showing the game message with a colour when the round is over
+        # the timer works only during the dealer's turn
+        dealer_turn = self.game.state == RoundState.DEALER_TURN
+        self.new_round_button.setEnabled(not dealer_turn)
+        if not dealer_turn:
+            self.dealer_timer.stop()
+        elif not self.dealer_timer.isActive():
+            self.dealer_timer.start()
+
+    # shows the game message, with a colour when the round is over
     def show_banner(self):
         color = BANNER_COLORS.get(self.game.result, "transparent")
         self.banner.setText(self.game.message)
