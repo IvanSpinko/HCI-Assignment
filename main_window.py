@@ -15,6 +15,9 @@ from model import Game
 # folder with card images and icons, the path works on any computer
 ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 
+# in a window smaller than usual goes to the second row
+NARROW_WIDTH = 520
+
 # setting colours and fonts of the window
 STYLE = """
 QMainWindow { background-color: #173f2f; }
@@ -39,6 +42,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Game of 21")
         self.setStyleSheet(STYLE)
         self.resize(900, 700)
+        self.setMinimumSize(360, 520)
         self.build_ui()
         self.refresh()
 
@@ -58,11 +62,9 @@ class MainWindow(QMainWindow):
         self.stand_button.clicked.connect(self.on_stand)
         self.new_round_button = QPushButton("New Round")
         self.new_round_button.clicked.connect(self.on_new_round)
-       
+
         self.button_grid = QGridLayout()
-        self.button_grid.addWidget(self.hit_button, 0, 0)
-        self.button_grid.addWidget(self.stand_button, 0, 1)
-        self.button_grid.addWidget(self.new_round_button, 0, 2)
+        self.place_buttons()
 
         # number 1 means that the cards take all the free space
         layout = QVBoxLayout()
@@ -83,6 +85,19 @@ class MainWindow(QMainWindow):
         label = QLabel()
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         return label
+
+    # putting the buttons in one row or in two rows if we have a lack of scape
+    def place_buttons(self):
+        self.button_grid.addWidget(self.hit_button, 0, 0)
+        self.button_grid.addWidget(self.stand_button, 0, 1)
+        if self.width() < NARROW_WIDTH:
+            self.button_grid.addWidget(self.new_round_button, 1, 0, 1, 2)
+        else:
+            self.button_grid.addWidget(self.new_round_button, 0, 2)
+
+    # Qt calls this when the window size changes
+    def resizeEvent(self, event):
+        self.place_buttons()
 
     # hit button: the player takes a card
     def on_hit(self):
