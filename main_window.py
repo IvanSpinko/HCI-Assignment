@@ -6,8 +6,8 @@ import os
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
-    QGroupBox, QHBoxLayout, QLabel, QMainWindow, QPushButton, QVBoxLayout,
-    QWidget,
+    QFrame, QGroupBox, QHBoxLayout, QLabel, QMainWindow, QPushButton,
+    QScrollArea, QVBoxLayout, QWidget,
 )
 
 from model import Game
@@ -39,6 +39,7 @@ class MainWindow(QMainWindow):
         self.game = Game()
         self.setWindowTitle("Game of 21")
         self.resize(900, 700)
+        self.setMinimumSize(480, 600)
         self.build_ui()
         self.refresh()
 
@@ -69,12 +70,13 @@ class MainWindow(QMainWindow):
         buttons_row.addWidget(self.stand_button)
         buttons_row.addWidget(self.new_round_button)
 
+        # number 1 means that the hand areas share all the free space
         central = QWidget()
         layout = QVBoxLayout(central)
         layout.addWidget(scoreboard_box)
-        layout.addWidget(dealer_box)
+        layout.addWidget(dealer_box, 1)
         layout.addWidget(self.result_label)
-        layout.addWidget(player_box)
+        layout.addWidget(player_box, 1)
         layout.addLayout(buttons_row)
         self.setCentralWidget(central)
 
@@ -100,12 +102,23 @@ class MainWindow(QMainWindow):
 
     # group box for one hand: a row for the text cards and the total under it
     def make_hand_area(self, title):
-        box = QGroupBox(title)
-        cards_row = QHBoxLayout()
+        cards_widget = QWidget()
+        cards_widget.setObjectName("cards")
+        cards_row = QHBoxLayout(cards_widget)
+
+        # the cards stay in the middle, a scroll bar appears if they do not fit
+        scroll = QScrollArea()
+        scroll.setWidget(cards_widget)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll.setMinimumHeight(CARD_HEIGHT + 40)
+
         total_label = QLabel()
         total_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        box = QGroupBox(title)
         layout = QVBoxLayout(box)
-        layout.addLayout(cards_row)
+        layout.addWidget(scroll, 1)
         layout.addWidget(total_label)
         return box, cards_row, total_label
 
@@ -128,6 +141,7 @@ class MainWindow(QMainWindow):
         while row.count():
             item = row.takeAt(0)
             if item.widget():
+                item.widget().hide()
                 item.widget().deleteLater()
         row.addStretch()
         for card in cards:
