@@ -19,6 +19,27 @@ ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 CARD_WIDTH = 64
 CARD_HEIGHT = 90
 
+# colours and fonts of the window: green table, yellow buttons
+STYLE = """
+QMainWindow { background-color: #1d5c3a; }
+QLabel { color: white; font-size: 16px; }
+QLabel#result { font-size: 20px; font-weight: bold; padding: 6px; }
+QGroupBox {
+    color: white; font-size: 16px; font-weight: bold;
+    border: 2px solid #3f8a60; border-radius: 8px;
+    margin-top: 14px; padding: 6px;
+}
+QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 4px; }
+QPushButton {
+    background-color: #f2c94c; color: black;
+    font-size: 16px; font-weight: bold;
+    border-radius: 6px; padding: 10px;
+}
+QPushButton:hover { background-color: #f6d776; }
+QPushButton:disabled { background-color: #4f7a62; color: #a7bfb1; }
+QScrollArea, #qt_scrollarea_viewport, #cards { background: transparent; }
+"""
+
 # face up card: white with black or red text, face down card: blue back
 CARD_FRONT_STYLE = (
     "background-color: white; color: {color}; border: 1px solid #333333;"
@@ -38,6 +59,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.game = Game()
         self.setWindowTitle("Game of 21")
+        self.setStyleSheet(STYLE)
         self.resize(900, 700)
         self.setMinimumSize(480, 600)
         self.build_ui()
