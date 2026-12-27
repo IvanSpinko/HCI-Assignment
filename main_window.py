@@ -18,6 +18,16 @@ ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 CARD_WIDTH = 64
 CARD_HEIGHT = 90
 
+# face up card: white with black or red text, face down card: blue back
+CARD_FRONT_STYLE = (
+    "background-color: white; color: {color}; border: 1px solid #333333;"
+    "border-radius: 6px; font-size: 22px; font-weight: bold;"
+)
+CARD_BACK_STYLE = (
+    "background-color: #2f5fa7; color: white; border: 2px solid white;"
+    "border-radius: 6px; font-size: 22px; font-weight: bold;"
+)
+
 
 # single window of the game
 class MainWindow(QMainWindow):
@@ -50,11 +60,17 @@ class MainWindow(QMainWindow):
         layout.addLayout(cards_row)
         return box, cards_row
 
-    # one card as a text label, e.g. "A♠" or "??"
+    # one card as a text label, e.g. "A♠" or "??", red suits are red
     def make_card_label(self, card):
         label = QLabel(str(card))
         label.setFixedSize(CARD_WIDTH, CARD_HEIGHT)
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        if not card.face_up:
+            label.setStyleSheet(CARD_BACK_STYLE)
+        elif card.is_red():
+            label.setStyleSheet(CARD_FRONT_STYLE.format(color="#c0392b"))
+        else:
+            label.setStyleSheet(CARD_FRONT_STYLE.format(color="black"))
         return label
 
     # removes the old card labels and adds one label for every card
