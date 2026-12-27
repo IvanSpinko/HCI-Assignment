@@ -43,7 +43,7 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     # creates the widgets and layouts: scoreboard and dealer area at the top,
-    # player area below and the buttons at the bottom
+    # result line in the middle, player area below and the buttons at the bottom
     def build_ui(self):
         scoreboard_box = self.make_scoreboard()
         dealer_box, self.dealer_row, self.dealer_total = self.make_hand_area(
@@ -52,6 +52,12 @@ class MainWindow(QMainWindow):
         player_box, self.player_row, self.player_total = self.make_hand_area(
             "You"
         )
+
+        # status text from the game, e.g. "Dealer busts. Player wins!"
+        self.result_label = QLabel()
+        self.result_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.result_label.setWordWrap(True)
+        self.result_label.setObjectName("result")
 
         self.hit_button = self.make_button("Hit", "H", self.on_hit)
         self.stand_button = self.make_button("Stand", "S", self.on_stand)
@@ -67,6 +73,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(central)
         layout.addWidget(scoreboard_box)
         layout.addWidget(dealer_box)
+        layout.addWidget(self.result_label)
         layout.addWidget(player_box)
         layout.addLayout(buttons_row)
         self.setCentralWidget(central)
@@ -168,3 +175,4 @@ class MainWindow(QMainWindow):
             f"Wins: {board.wins}    Losses: {board.losses}    "
             f"Pushes: {board.pushes}"
         )
+        self.result_label.setText(self.game.message)
