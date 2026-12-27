@@ -42,9 +42,10 @@ class MainWindow(QMainWindow):
         self.build_ui()
         self.refresh()
 
-    # creates the widgets and layouts: dealer area at the top, player area
-    # below and the buttons at the bottom
+    # creates the widgets and layouts: scoreboard and dealer area at the top,
+    # player area below and the buttons at the bottom
     def build_ui(self):
+        scoreboard_box = self.make_scoreboard()
         dealer_box, self.dealer_row, self.dealer_total = self.make_hand_area(
             "Dealer"
         )
@@ -64,10 +65,23 @@ class MainWindow(QMainWindow):
 
         central = QWidget()
         layout = QVBoxLayout(central)
+        layout.addWidget(scoreboard_box)
         layout.addWidget(dealer_box)
         layout.addWidget(player_box)
         layout.addLayout(buttons_row)
         self.setCentralWidget(central)
+
+    # scoreboard with the hand totals and the counts of finished rounds
+    def make_scoreboard(self):
+        self.totals_label = QLabel()
+        self.totals_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.rounds_label = QLabel()
+        self.rounds_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        box = QGroupBox("Scoreboard")
+        layout = QVBoxLayout(box)
+        layout.addWidget(self.totals_label)
+        layout.addWidget(self.rounds_label)
+        return box
 
     # button with a keyboard shortcut that calls the given method
     def make_button(self, text, shortcut, action):
@@ -146,4 +160,11 @@ class MainWindow(QMainWindow):
         )
         self.player_total.setText(
             self.total_text(board.player_total, player_cards)
+        )
+        self.totals_label.setText(
+            f"You: {board.player_total}    Dealer: {board.dealer_total}"
+        )
+        self.rounds_label.setText(
+            f"Wins: {board.wins}    Losses: {board.losses}    "
+            f"Pushes: {board.pushes}"
         )
