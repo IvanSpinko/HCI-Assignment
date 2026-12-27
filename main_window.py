@@ -5,12 +5,18 @@
 import os
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QLabel, QMainWindow, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QGroupBox, QHBoxLayout, QLabel, QMainWindow, QVBoxLayout, QWidget,
+)
 
 from model import Game
 
 # folder with card images and icons, the path works on any computer
 ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+
+# size of one text card in pixels
+CARD_WIDTH = 64
+CARD_HEIGHT = 90
 
 
 # single window of the game
@@ -25,15 +31,43 @@ class MainWindow(QMainWindow):
         self.build_ui()
         self.refresh()
 
-    # creates the widgets and layouts
-    # TODO: dealer area, player area, scoreboard, Hit / Stand / New Round buttons, result text
+    # creates the widgets and layouts: dealer area at the top, player area below
     def build_ui(self):
+        dealer_box, self.dealer_row = self.make_hand_area("Dealer")
+        player_box, self.player_row = self.make_hand_area("You")
+
         central = QWidget()
         layout = QVBoxLayout(central)
-        placeholder = QLabel("Game of 21\nThe game window will be built here.")
-        placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(placeholder)
+        layout.addWidget(dealer_box)
+        layout.addWidget(player_box)
         self.setCentralWidget(central)
+
+    # group box for one hand with a row for the text cards
+    def make_hand_area(self, title):
+        box = QGroupBox(title)
+        cards_row = QHBoxLayout()
+        layout = QVBoxLayout(box)
+        layout.addLayout(cards_row)
+        return box, cards_row
+
+    # one card as a text label, e.g. "A♠" or "??"
+    def make_card_label(self, card):
+        label = QLabel(str(card))
+        label.setFixedSize(CARD_WIDTH, CARD_HEIGHT)
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        return label
+
+    # removes the old card labels and adds one label for every card
+    def show_cards(self, row, cards):
+        # Source: https://doc.qt.io/qt-6/qlayout.html#takeAt
+        while row.count():
+            item = row.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+        row.addStretch()
+        for card in cards:
+            row.addWidget(self.make_card_label(card))
+        row.addStretch()
 
     # Hit button: the player takes a card
     def on_hit(self):
@@ -51,7 +85,6 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     # shows the current game state on screen
-    # TODO: show the cards, the totals from self.game.scoreboard and self.game.message,
-    # enable Hit and Stand only when self.game.can_hit() is True
     def refresh(self):
-        pass
+        self.show_cards(self.dealer_row, self.game.dealer_hand.cards)
+        self.show_cards(self.player_row, self.game.player_hand.cards)
