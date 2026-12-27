@@ -176,3 +176,7 @@ class MainWindow(QMainWindow):
             f"Pushes: {board.pushes}"
         )
         self.result_label.setText(self.game.message)
+
+        # before the first round and after a round only New Round works
+        self.hit_button.setEnabled(self.game.can_hit())
+        self.stand_button.setEnabled(self.game.can_hit())
