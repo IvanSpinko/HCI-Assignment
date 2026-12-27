@@ -45,8 +45,12 @@ class MainWindow(QMainWindow):
     # creates the widgets and layouts: dealer area at the top, player area
     # below and the buttons at the bottom
     def build_ui(self):
-        dealer_box, self.dealer_row = self.make_hand_area("Dealer")
-        player_box, self.player_row = self.make_hand_area("You")
+        dealer_box, self.dealer_row, self.dealer_total = self.make_hand_area(
+            "Dealer"
+        )
+        player_box, self.player_row, self.player_total = self.make_hand_area(
+            "You"
+        )
 
         self.hit_button = self.make_button("Hit", "H", self.on_hit)
         self.stand_button = self.make_button("Stand", "S", self.on_stand)
@@ -73,13 +77,16 @@ class MainWindow(QMainWindow):
         button.clicked.connect(action)
         return button
 
-    # group box for one hand with a row for the text cards
+    # group box for one hand: a row for the text cards and the total under it
     def make_hand_area(self, title):
         box = QGroupBox(title)
         cards_row = QHBoxLayout()
+        total_label = QLabel()
+        total_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout = QVBoxLayout(box)
         layout.addLayout(cards_row)
-        return box, cards_row
+        layout.addWidget(total_label)
+        return box, cards_row, total_label
 
     # one card as a text label, e.g. "A♠" or "??", red suits are red
     def make_card_label(self, card):
@@ -121,7 +128,22 @@ class MainWindow(QMainWindow):
         self.game.new_round()
         self.refresh()
 
+    # total text, "+ ?" shows that a face down card is not counted yet
+    def total_text(self, total, cards):
+        if any(not card.face_up for card in cards):
+            return f"Total: {total} + ?"
+        return f"Total: {total}"
+
     # shows the current game state on screen
     def refresh(self):
-        self.show_cards(self.dealer_row, self.game.dealer_hand.cards)
-        self.show_cards(self.player_row, self.game.player_hand.cards)
+        board = self.game.scoreboard
+        dealer_cards = self.game.dealer_hand.cards
+        player_cards = self.game.player_hand.cards
+        self.show_cards(self.dealer_row, dealer_cards)
+        self.show_cards(self.player_row, player_cards)
+        self.dealer_total.setText(
+            self.total_text(board.dealer_total, dealer_cards)
+        )
+        self.player_total.setText(
+            self.total_text(board.player_total, player_cards)
+        )
