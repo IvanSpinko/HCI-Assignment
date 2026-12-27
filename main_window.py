@@ -6,7 +6,8 @@ import os
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
-    QGroupBox, QHBoxLayout, QLabel, QMainWindow, QVBoxLayout, QWidget,
+    QGroupBox, QHBoxLayout, QLabel, QMainWindow, QPushButton, QVBoxLayout,
+    QWidget,
 )
 
 from model import Game
@@ -41,16 +42,36 @@ class MainWindow(QMainWindow):
         self.build_ui()
         self.refresh()
 
-    # creates the widgets and layouts: dealer area at the top, player area below
+    # creates the widgets and layouts: dealer area at the top, player area
+    # below and the buttons at the bottom
     def build_ui(self):
         dealer_box, self.dealer_row = self.make_hand_area("Dealer")
         player_box, self.player_row = self.make_hand_area("You")
+
+        self.hit_button = self.make_button("Hit", "H", self.on_hit)
+        self.stand_button = self.make_button("Stand", "S", self.on_stand)
+        self.new_round_button = self.make_button(
+            "New Round", "N", self.on_new_round
+        )
+        buttons_row = QHBoxLayout()
+        buttons_row.addWidget(self.hit_button)
+        buttons_row.addWidget(self.stand_button)
+        buttons_row.addWidget(self.new_round_button)
 
         central = QWidget()
         layout = QVBoxLayout(central)
         layout.addWidget(dealer_box)
         layout.addWidget(player_box)
+        layout.addLayout(buttons_row)
         self.setCentralWidget(central)
+
+    # button with a keyboard shortcut that calls the given method
+    def make_button(self, text, shortcut, action):
+        button = QPushButton(text)
+        button.setShortcut(shortcut)
+        button.setToolTip(f"{text} (key {shortcut})")
+        button.clicked.connect(action)
+        return button
 
     # group box for one hand with a row for the text cards
     def make_hand_area(self, title):
