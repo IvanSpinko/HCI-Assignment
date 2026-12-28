@@ -31,7 +31,33 @@ QPushButton:disabled {{ background-color: #4f7a62; color: #a7bfb1; }}
 """
 
 
-THEMES = {"dark": DARK_QSS}
+# light theme
+LIGHT_QSS = f"""
+QMainWindow, QWidget#central {{ background-color: #f5f5f5; }}
+QLabel {{ color: #1a1a1a; font-size: {FONT_SIZE_PT}pt; }}
+QLabel#result {{
+    color: #ffffff;
+    font-size: {RESULT_FONT_SIZE_PT}pt; font-weight: bold;
+    padding: 8px; border-radius: 8px;
+}}
+QGroupBox {{
+    color: #1a1a1a; font-size: {FONT_SIZE_PT}pt; font-weight: bold;
+    background-color: #ffffff;
+    border: 2px solid #b0b0b0; border-radius: 8px;
+    margin-top: 16px; padding: 8px;
+}}
+QGroupBox::title {{ subcontrol-origin: margin; left: 12px; padding: 0 4px; }}
+QPushButton {{
+    background-color: #2e7d32; color: #ffffff;
+    font-size: {FONT_SIZE_PT}pt; font-weight: bold;
+    border-radius: 6px; padding: 10px;
+}}
+QPushButton:hover {{ background-color: #43a047; }}
+QPushButton:disabled {{ background-color: #c7d6c7; color: #6a7a6a; }}
+"""
+
+
+THEMES = {"dark": DARK_QSS, "light": LIGHT_QSS}
 
 
 # applies the theme
