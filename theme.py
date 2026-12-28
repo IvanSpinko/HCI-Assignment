@@ -10,7 +10,6 @@ DARK_QSS = f"""
 QMainWindow, QWidget#central {{ background-color: #1d5c3a; }}
 QLabel {{ color: #ffffff; font-size: {FONT_SIZE_PT}pt; }}
 QLabel#result {{
-    color: #ffffff;
     font-size: {RESULT_FONT_SIZE_PT}pt; font-weight: bold;
     padding: 8px; border-radius: 8px;
 }}
@@ -39,7 +38,6 @@ LIGHT_QSS = f"""
 QMainWindow, QWidget#central {{ background-color: #e8f5e9; }}
 QLabel {{ color: #1a1a1a; font-size: {FONT_SIZE_PT}pt; }}
 QLabel#result {{
-    color: #ffffff;
     font-size: {RESULT_FONT_SIZE_PT}pt; font-weight: bold;
     padding: 8px; border-radius: 8px;
 }}

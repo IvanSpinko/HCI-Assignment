@@ -20,8 +20,12 @@ ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 # in a window smaller than this New Round goes to the second row
 NARROW_WIDTH = 520
 
-# button label per theme
-THEME_BUTTON_LABEL = {"dark": "Light mode", "light": "Dark mode"}
+# theme button icon and tooltip
+THEME_BUTTON_ICON = {"dark": "☀", "light": "☾"}
+THEME_BUTTON_TOOLTIP = {
+    "dark": "Switch to light mode (key T)",
+    "light": "Switch to dark mode (key T)",
+}
 
 
 # single window of the game
@@ -49,9 +53,12 @@ class MainWindow(QMainWindow):
     def build_ui(self):
         # theme and help button row
         self.theme_button = self.make_button(
-            THEME_BUTTON_LABEL[self.current_theme], "T", self.on_toggle_theme
+            THEME_BUTTON_ICON[self.current_theme], "T", self.on_toggle_theme
         )
+        self.theme_button.setToolTip(THEME_BUTTON_TOOLTIP[self.current_theme])
+        self.theme_button.setMinimumWidth(40)
         self.help_button = self.make_button("?", "F1", self.on_help)
+        self.help_button.setMinimumWidth(40)
         top_bar = QHBoxLayout()
         top_bar.addStretch(1)
         top_bar.addWidget(self.theme_button)
@@ -197,7 +204,8 @@ class MainWindow(QMainWindow):
     def on_toggle_theme(self):
         self.current_theme = "light" if self.current_theme == "dark" else "dark"
         apply_theme(self, self.current_theme)
-        self.theme_button.setText(THEME_BUTTON_LABEL[self.current_theme])
+        self.theme_button.setText(THEME_BUTTON_ICON[self.current_theme])
+        self.theme_button.setToolTip(THEME_BUTTON_TOOLTIP[self.current_theme])
         self.refresh()
 
     # total text, "+ ?" shows that a face down card is not counted yet
