@@ -11,40 +11,14 @@ from PyQt6.QtWidgets import (
 )
 
 from card_widget import HandWidget
-from model import Game, Result, RoundState
+from model import Game, RoundState
+from theme import BANNER_COLORS, apply_theme
 
 # folder with card images and icons, the path works on any computer
 ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 
 # in a window smaller than this New Round goes to the second row
 NARROW_WIDTH = 520
-
-# banner colour for every result
-BANNER_COLORS = {
-    Result.PLAYER_WIN: "#1e8449",  # green
-    Result.DEALER_WIN: "#c0392b",  # red
-    Result.PUSH: "#616a6b",  # grey
-}
-
-# colours and fonts of the window: green table, yellow buttons
-STYLE = """
-QMainWindow { background-color: #1d5c3a; }
-QLabel { color: white; font-size: 16px; }
-QLabel#result { font-size: 20px; font-weight: bold; padding: 6px; }
-QGroupBox {
-    color: white; font-size: 16px; font-weight: bold;
-    border: 2px solid #3f8a60; border-radius: 8px;
-    margin-top: 14px; padding: 6px;
-}
-QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 4px; }
-QPushButton {
-    background-color: #f2c94c; color: black;
-    font-size: 16px; font-weight: bold;
-    border-radius: 6px; padding: 10px;
-}
-QPushButton:hover { background-color: #f6d776; }
-QPushButton:disabled { background-color: #4f7a62; color: #a7bfb1; }
-"""
 
 
 # single window of the game
@@ -54,12 +28,15 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.game = Game(dealer_auto_play=False)
+        # current theme
+        self.current_theme = "dark"
         # the dealer makes one move every 900 milliseconds
         self.dealer_timer = QTimer()
         self.dealer_timer.setInterval(900)
         self.dealer_timer.timeout.connect(self.on_dealer_step)
         self.setWindowTitle("Game of 21")
-        self.setStyleSheet(STYLE)
+        # load theme
+        apply_theme(self, self.current_theme)
         self.resize(900, 700)
         self.setMinimumSize(360, 620)
         self.build_ui()
@@ -92,6 +69,7 @@ class MainWindow(QMainWindow):
 
         # number 1 means that the hand areas share all the free space
         central = QWidget()
+        central.setObjectName("central")
         layout = QVBoxLayout(central)
         layout.addWidget(scoreboard_box)
         layout.addWidget(dealer_box, 1)
@@ -206,7 +184,11 @@ class MainWindow(QMainWindow):
 
     # shows the game message, with a colour when the round is over
     def show_banner(self):
-        color = BANNER_COLORS.get(self.game.result, "transparent")
+        if self.game.result is None:
+            color = "transparent"
+        else:
+            # colour from theme
+            color = BANNER_COLORS[self.current_theme][self.game.result.value]
         self.result_label.setText(self.game.message)
         self.result_label.setStyleSheet(
             f"background-color: {color}; border-radius: 8px;"
