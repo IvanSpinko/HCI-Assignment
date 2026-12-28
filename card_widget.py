@@ -25,7 +25,8 @@ class CardWidget(QLabel):
         if card.face_up and card.is_red():
             color = "red"
         self.setStyleSheet(
-            f"background-color: white; color: {color}; border-radius: 6px;"
+            f"background-color: white; color: {color}; "
+            f"border: 2px solid #b0b0b0; border-radius: 6px;"
         )
 
         # showing text if there is no image

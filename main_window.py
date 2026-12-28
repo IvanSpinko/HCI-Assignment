@@ -6,8 +6,8 @@ import os
 
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import (
-    QGridLayout, QGroupBox, QLabel, QMainWindow, QPushButton, QVBoxLayout,
-    QWidget,
+    QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMainWindow, QPushButton,
+    QVBoxLayout, QWidget,
 )
 
 from card_widget import HandWidget
@@ -19,6 +19,9 @@ ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 
 # in a window smaller than this New Round goes to the second row
 NARROW_WIDTH = 520
+
+# button label per theme
+THEME_BUTTON_LABEL = {"dark": "Light mode", "light": "Dark mode"}
 
 
 # single window of the game
@@ -38,13 +41,20 @@ class MainWindow(QMainWindow):
         # load theme
         apply_theme(self, self.current_theme)
         self.resize(900, 700)
-        self.setMinimumSize(360, 620)
+        self.setMinimumSize(380, 660)
         self.build_ui()
         self.refresh()
 
-    # creates the widgets and layouts: scoreboard and dealer area at the top,
-    # result line in the middle, player area below and the buttons at the bottom
+    # builds the widgets
     def build_ui(self):
+        # theme button row
+        self.theme_button = self.make_button(
+            THEME_BUTTON_LABEL[self.current_theme], "T", self.on_toggle_theme
+        )
+        top_bar = QHBoxLayout()
+        top_bar.addStretch(1)
+        top_bar.addWidget(self.theme_button)
+
         scoreboard_box = self.make_scoreboard()
         dealer_box, self.dealer_cards, self.dealer_total = self.make_hand_area(
             "Dealer"
@@ -71,6 +81,7 @@ class MainWindow(QMainWindow):
         central = QWidget()
         central.setObjectName("central")
         layout = QVBoxLayout(central)
+        layout.addLayout(top_bar)
         layout.addWidget(scoreboard_box)
         layout.addWidget(dealer_box, 1)
         layout.addWidget(self.result_label)
@@ -140,6 +151,13 @@ class MainWindow(QMainWindow):
     # timer for dealer
     def on_dealer_step(self):
         self.game.dealer_step()
+        self.refresh()
+
+    # dark and light
+    def on_toggle_theme(self):
+        self.current_theme = "light" if self.current_theme == "dark" else "dark"
+        apply_theme(self, self.current_theme)
+        self.theme_button.setText(THEME_BUTTON_LABEL[self.current_theme])
         self.refresh()
 
     # total text, "+ ?" shows that a face down card is not counted yet
