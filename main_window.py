@@ -47,13 +47,15 @@ class MainWindow(QMainWindow):
 
     # builds the widgets
     def build_ui(self):
-        # theme button row
+        # theme and help button row
         self.theme_button = self.make_button(
             THEME_BUTTON_LABEL[self.current_theme], "T", self.on_toggle_theme
         )
+        self.help_button = self.make_button("?", "F1", self.on_help)
         top_bar = QHBoxLayout()
         top_bar.addStretch(1)
         top_bar.addWidget(self.theme_button)
+        top_bar.addWidget(self.help_button)
 
         scoreboard_box = self.make_scoreboard()
         dealer_box, self.dealer_cards, self.dealer_total = self.make_hand_area(
@@ -134,6 +136,21 @@ class MainWindow(QMainWindow):
     def resizeEvent(self, event):
         self.place_buttons()
 
+    # Maksym Marochko 3152029
+    # Qt calls this when the user closes the window
+    def closeEvent(self, event):
+        if self.game.state == RoundState.PLAYER_TURN:
+            reply = QMessageBox.question(
+                self, "Quit",
+                "Quit the game? The current round will be lost.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if reply != QMessageBox.StandardButton.Yes:
+                event.ignore()
+                return
+        event.accept()
+
     # Hit button: the player takes a card
     def on_hit(self):
         self.game.hit()
@@ -163,6 +180,18 @@ class MainWindow(QMainWindow):
     def on_dealer_step(self):
         self.game.dealer_step()
         self.refresh()
+
+    # Help button shows the rules
+    def on_help(self):
+        QMessageBox.information(
+            self, "How to play",
+            "Get closer to 21 than the dealer without going over.\n\n"
+            "- Number cards = their value, J Q K = 10, Ace = 1 or 11.\n"
+            "- Hit takes a card, Stand ends your turn.\n"
+            "- Dealer hits under 17, stands on 17 or more.\n"
+            "- Over 21 = bust (you lose).\n"
+            "- Equal totals = push (tie)."
+        )
 
     # dark and light
     def on_toggle_theme(self):
