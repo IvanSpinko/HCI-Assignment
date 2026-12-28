@@ -33,7 +33,7 @@ QPushButton:disabled {{ background-color: #4f7a62; color: #a7bfb1; }}
 
 # light theme
 LIGHT_QSS = f"""
-QMainWindow, QWidget#central {{ background-color: #f5f5f5; }}
+QMainWindow, QWidget#central {{ background-color: #e8f5e9; }}
 QLabel {{ color: #1a1a1a; font-size: {FONT_SIZE_PT}pt; }}
 QLabel#result {{
     color: #ffffff;
@@ -58,6 +58,21 @@ QPushButton:disabled {{ background-color: #c7d6c7; color: #6a7a6a; }}
 
 
 THEMES = {"dark": DARK_QSS, "light": LIGHT_QSS}
+
+
+# banner colour per theme and result
+BANNER_COLORS = {
+    "dark": {
+        "player win": "#1e8449",
+        "dealer win": "#c0392b",
+        "push":       "#616a6b",
+    },
+    "light": {
+        "player win": "#2e7d32",
+        "dealer win": "#c62828",
+        "push":       "#616161",
+    },
+}
 
 
 # applies the theme
