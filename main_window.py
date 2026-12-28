@@ -6,8 +6,8 @@ import os
 
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import (
-    QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMainWindow, QPushButton,
-    QVBoxLayout, QWidget,
+    QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMainWindow, QMessageBox,
+    QPushButton, QVBoxLayout, QWidget,
 )
 
 from card_widget import HandWidget
@@ -144,8 +144,18 @@ class MainWindow(QMainWindow):
         self.game.stand()
         self.refresh()
 
+    # Maksym Marochko 3152029
     # New Round button: deals new cards
     def on_new_round(self):
+        if self.game.state == RoundState.PLAYER_TURN:
+            reply = QMessageBox.question(
+                self, "New round",
+                "Start a new round? The current one will be lost",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if reply != QMessageBox.StandardButton.Yes:
+                return
         self.game.new_round()
         self.refresh()
 
