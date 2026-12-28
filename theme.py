@@ -28,6 +28,9 @@ QPushButton {{
 }}
 QPushButton:hover {{ background-color: #f6d776; }}
 QPushButton:disabled {{ background-color: #4f7a62; color: #a7bfb1; }}
+QPushButton#new_round {{ background-color: #b7950b; color: #000000; }}
+QPushButton#new_round:hover {{ background-color: #d4ab1b; }}
+QPushButton#new_round:disabled {{ background-color: #4f7a62; color: #a7bfb1; }}
 """
 
 
@@ -54,6 +57,9 @@ QPushButton {{
 }}
 QPushButton:hover {{ background-color: #43a047; }}
 QPushButton:disabled {{ background-color: #c7d6c7; color: #6a7a6a; }}
+QPushButton#new_round {{ background-color: #1b5e20; color: #ffffff; }}
+QPushButton#new_round:hover {{ background-color: #276b2b; }}
+QPushButton#new_round:disabled {{ background-color: #c7d6c7; color: #6a7a6a; }}
 """
 
 

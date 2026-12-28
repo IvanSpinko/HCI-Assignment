@@ -74,6 +74,7 @@ class MainWindow(QMainWindow):
         self.new_round_button = self.make_button(
             "New Round", "N", self.on_new_round
         )
+        self.new_round_button.setObjectName("new_round")
         self.button_grid = QGridLayout()
         self.place_buttons()
 
