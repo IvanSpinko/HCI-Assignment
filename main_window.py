@@ -27,6 +27,12 @@ THEME_BUTTON_TOOLTIP = {
     "light": "Switch to dark mode (key T)",
 }
 
+# border colour of the active hand panel
+ACTIVE_HAND_BORDER = {
+    "dark": "#f2c94c",
+    "light": "#2e7d32",
+}
+
 
 # single window of the game
 class MainWindow(QMainWindow):
@@ -65,10 +71,10 @@ class MainWindow(QMainWindow):
         top_bar.addWidget(self.help_button)
 
         scoreboard_box = self.make_scoreboard()
-        dealer_box, self.dealer_cards, self.dealer_total = self.make_hand_area(
+        self.dealer_box, self.dealer_cards, self.dealer_total = self.make_hand_area(
             "Dealer"
         )
-        player_box, self.player_cards, self.player_total = self.make_hand_area(
+        self.player_box, self.player_cards, self.player_total = self.make_hand_area(
             "You"
         )
 
@@ -93,9 +99,9 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(central)
         layout.addLayout(top_bar)
         layout.addWidget(scoreboard_box)
-        layout.addWidget(dealer_box, 1)
+        layout.addWidget(self.dealer_box, 1)
         layout.addWidget(self.result_label)
-        layout.addWidget(player_box, 1)
+        layout.addWidget(self.player_box, 1)
         layout.addLayout(self.button_grid)
         self.setCentralWidget(central)
 
@@ -247,6 +253,18 @@ class MainWindow(QMainWindow):
             self.dealer_timer.stop()
         elif not self.dealer_timer.isActive():
             self.dealer_timer.start()
+
+        # highlight the active hand with a border in the theme colour
+        active = f"QGroupBox {{ border: 3px solid {ACTIVE_HAND_BORDER[self.current_theme]}; }}"
+        if self.game.state == RoundState.PLAYER_TURN:
+            self.player_box.setStyleSheet(active)
+            self.dealer_box.setStyleSheet("")
+        elif dealer_turn:
+            self.player_box.setStyleSheet("")
+            self.dealer_box.setStyleSheet(active)
+        else:
+            self.player_box.setStyleSheet("")
+            self.dealer_box.setStyleSheet("")
 
     # shows the game message, with a colour when the round is over
     def show_banner(self):
