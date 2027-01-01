@@ -79,6 +79,10 @@ BANNER_COLORS = {
 }
 
 
+# white text is readable on all banner colours in both themes
+BANNER_TEXT_COLOR = "#ffffff"
+
+
 # applies the theme
 def apply_theme(widget, name):
     widget.setStyleSheet(THEMES.get(name, DARK_QSS))

@@ -1,5 +1,5 @@
 # Ivan Spinko 3151675
-# Game logic for 21 (no PyQt here, the UI only calls the Game methods).
+# Game logic for 21 (no PyQt here, the UI only calls the Game21 methods).
 
 import random
 from enum import Enum
@@ -161,26 +161,28 @@ class Scoreboard:
 
 
 # one game: deck, hands, round state and scoreboard
-class Game:
+class Game21:
 
     # dealer_auto_play=False lets the UI call dealer_step() itself (e.g. with a QTimer)
     def __init__(self, dealer_auto_play=True):
         self.dealer_auto_play = dealer_auto_play
-        self.deck = Deck()
+        self.scoreboard = Scoreboard()
         self.player_hand = Hand()
         self.dealer_hand = Hand()
-        self.scoreboard = Scoreboard()
-        self.state = RoundState.NOT_STARTED
-        self.result = None  # set when the round is over
-        self.message = "Press New Round to start."  # status text for the UI
+        self.new_round()
 
-    # new shuffled deck, two cards each, dealer's second card face down
+    # new shuffled deck and empty hands, the cards are dealt by deal_initial_cards()
     def new_round(self):
         self.deck = Deck()
         self.player_hand.clear()
         self.dealer_hand.clear()
-        self.result = None
+        self.state = RoundState.NOT_STARTED
+        self.result = None  # set when the round is over
+        self.message = "Press New Round to start."  # status text for the UI
+        self.scoreboard.update_totals(self.player_hand, self.dealer_hand)
 
+    # two cards each, dealer's second card face down
+    def deal_initial_cards(self):
         self.player_hand.add(self.deck.draw())
         self.dealer_hand.add(self.deck.draw())
         self.player_hand.add(self.deck.draw())
@@ -191,40 +193,47 @@ class Game:
         self.scoreboard.update_totals(self.player_hand, self.dealer_hand)
 
         # 21 cannot be beaten, so the player stands automatically
-        if self.player_hand.value() == 21:
+        if self.player_total() == 21:
             self.stand()
 
-    # highest total not over 21 wins, equal totals are a push
-    def decide_result(self):
-        player = self.player_hand.value()
-        dealer = self.dealer_hand.value()
-        if player > 21:
-            return Result.DEALER_WIN, "Player busts. Dealer wins!"
-        if dealer > 21:
-            return Result.PLAYER_WIN, "Dealer busts. Player wins!"
-        if player > dealer:
-            return Result.PLAYER_WIN, f"Player wins {player} to {dealer}!"
-        if dealer > player:
-            return Result.DEALER_WIN, f"Dealer wins {dealer} to {player}."
-        return Result.PUSH, f"Push: both have {player}."
-
-    # reveals the dealer card, saves the result and updates the scoreboard
-    def finish_round(self):
-        self.dealer_hand.reveal_all()
-        self.result, self.message = self.decide_result()
-        self.state = RoundState.ROUND_OVER
+    # gives the player a card and returns it
+    # bust ends the round at once, 21 stands automatically
+    def player_hit(self):
+        if self.state != RoundState.PLAYER_TURN:
+            return None
+        card = self.deck.draw()
+        self.player_hand.add(card)
         self.scoreboard.update_totals(self.player_hand, self.dealer_hand)
-        self.scoreboard.record(self.result)
+        if self.player_hand.is_bust():
+            self.finish_round()
+        elif self.player_total() == 21:
+            self.stand()
+        return card
 
-    def start_dealer_turn(self):
+    def stand(self):
+        if self.state != RoundState.PLAYER_TURN:
+            return
         self.state = RoundState.DEALER_TURN
-        self.dealer_hand.reveal_all()
         self.message = "Dealer's turn..."
+        self.reveal_dealer_card()
+        if self.dealer_auto_play:
+            self.play_dealer_turn()
+
+    def player_total(self):
+        return self.player_hand.value()
+
+    # full dealer total, the hidden card is included
+    def dealer_total(self):
+        return self.dealer_hand.value()
+
+    # turns the hidden card over and shows the full dealer total
+    def reveal_dealer_card(self):
+        self.dealer_hand.reveal_all()
         self.scoreboard.update_totals(self.player_hand, self.dealer_hand)
 
     # dealer hits below 17 and stands on 17 or more
     def dealer_should_hit(self):
-        return self.dealer_hand.value() < 17
+        return self.dealer_total() < 17
 
     # one dealer move, returns True if a card was taken
     def dealer_step(self):
@@ -237,27 +246,30 @@ class Game:
         self.finish_round()
         return False
 
-    def play_dealer(self):
+    def play_dealer_turn(self):
         while self.state == RoundState.DEALER_TURN:
             self.dealer_step()
 
-    # bust ends the round at once, 21 stands automatically
-    def hit(self):
-        if self.state != RoundState.PLAYER_TURN:
-            return
-        self.player_hand.add(self.deck.draw())
-        self.scoreboard.update_totals(self.player_hand, self.dealer_hand)
-        if self.player_hand.is_bust():
-            self.finish_round()
-        elif self.player_hand.value() == 21:
-            self.stand()
+    # highest total not over 21 wins, equal totals are a push
+    def decide_winner(self):
+        player = self.player_total()
+        dealer = self.dealer_total()
+        if player > 21:
+            return Result.DEALER_WIN, "Player busts. Dealer wins!"
+        if dealer > 21:
+            return Result.PLAYER_WIN, "Dealer busts. Player wins!"
+        if player > dealer:
+            return Result.PLAYER_WIN, f"Player wins {player} to {dealer}!"
+        if dealer > player:
+            return Result.DEALER_WIN, f"Dealer wins {dealer} to {player}."
+        return Result.PUSH, f"Push: both have {player}."
 
-    def stand(self):
-        if self.state != RoundState.PLAYER_TURN:
-            return
-        self.start_dealer_turn()
-        if self.dealer_auto_play:
-            self.play_dealer()
+    # reveals the dealer card, saves the result and updates the scoreboard
+    def finish_round(self):
+        self.reveal_dealer_card()
+        self.result, self.message = self.decide_winner()
+        self.state = RoundState.ROUND_OVER
+        self.scoreboard.record(self.result)
 
     # True while Hit and Stand can be used
     def can_hit(self):

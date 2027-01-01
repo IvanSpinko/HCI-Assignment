@@ -15,26 +15,26 @@ pip install -r requirements.txt
 3. Start the game:
 
 ```
-python main.py
+python app.py
 ```
 
 Other commands:
 
 ```
 python console_game.py           # play in the console
-python -m unittest test_model.py # run the logic tests
+python -m unittest test_game_logic.py # run the logic tests
 ```
 
 ## Project structure
 
 | File | What it is |
 |------|------------|
-| `main.py` | Starts the application. |
-| `main_window.py` | Main window (UI). |
+| `app.py` | Main window (UI), starts the application. |
 | `card_widget.py` | Card and hand widgets that draw the card images. |
-| `model.py` | Game logic, no PyQt code. |
+| `theme.py` | Additional feature: light and dark themes. |
+| `game_logic.py` | Game logic, no PyQt code. |
 | `console_game.py` | Console version of the game for checking the logic. |
-| `test_model.py` | Tests for the game logic. |
+| `test_game_logic.py` | Tests for the game logic. |
 | `assets/` | Card images and icons, sources are in `image_sources.md`. |
 
 ## Game rules

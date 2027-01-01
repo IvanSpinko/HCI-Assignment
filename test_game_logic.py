@@ -1,11 +1,11 @@
 # Ivan Spinko 3151675
-# Unit tests for the game logic in model.py.
-# Run: python -m unittest test_model.py
+# Unit tests for the game logic in game_logic.py.
+# Run: python -m unittest test_game_logic.py
 
 import unittest
 from unittest.mock import patch
 
-from model import Card, Deck, Game, Hand, Result, RoundState
+from game_logic import Card, Deck, Game21, Hand, Result, RoundState
 
 
 # makes a hand from short names like "A", "10", "K" (the suit does not matter here)
@@ -25,7 +25,7 @@ def stacked_deck(*ranks):
 
 # makes a game in the player turn with fixed hands and the next cards in the deck
 def game_with(player, dealer, next_cards=()):
-    game = Game()
+    game = Game21()
     game.player_hand = make_hand(*player)
     game.dealer_hand = make_hand(*dealer)
     game.deck = stacked_deck(*next_cards)
@@ -116,7 +116,7 @@ class TestResult(unittest.TestCase):
 
     def test_player_bust_loses_and_dealer_does_not_play(self):
         game = game_with(["K", "6"], ["10", "2"], ["Q", "5"])
-        game.hit()
+        game.player_hit()
         self.assertEqual(game.result, Result.DEALER_WIN)
         self.assertEqual(len(game.dealer_hand), 2)
         self.assertEqual(game.message, "Player busts. Dealer wins!")
@@ -145,7 +145,7 @@ class TestResult(unittest.TestCase):
 
     def test_hit_to_21_stands_automatically(self):
         game = game_with(["K", "5"], ["10", "8"], ["6"])
-        game.hit()
+        game.player_hit()
         self.assertEqual(game.state, RoundState.ROUND_OVER)
         self.assertEqual(game.result, Result.PLAYER_WIN)
 
@@ -165,16 +165,18 @@ class TestNewRound(unittest.TestCase):
 
     # the dealer does not play here, even if the player is dealt 21
     def test_new_round_deals_two_cards_each(self):
-        game = Game(dealer_auto_play=False)
+        game = Game21(dealer_auto_play=False)
         game.new_round()
+        game.deal_initial_cards()
         self.assertEqual(len(game.player_hand), 2)
         self.assertEqual(len(game.dealer_hand), 2)
         self.assertEqual(len(game.deck), 48)
 
     def test_dealer_second_card_is_hidden(self):
-        with patch("model.Deck", return_value=stacked_deck("5", "9", "6", "7")):
-            game = Game()
+        with patch("game_logic.Deck", return_value=stacked_deck("5", "9", "6", "7")):
+            game = Game21()
             game.new_round()
+            game.deal_initial_cards()
         self.assertEqual(game.state, RoundState.PLAYER_TURN)
         self.assertTrue(game.dealer_hand.cards[0].face_up)
         self.assertFalse(game.dealer_hand.cards[1].face_up)
@@ -182,16 +184,17 @@ class TestNewRound(unittest.TestCase):
         self.assertEqual(game.scoreboard.player_total, 11)
 
     def test_21_on_deal_ends_player_turn(self):
-        with patch("model.Deck", return_value=stacked_deck("A", "9", "K", "8")):
-            game = Game()
+        with patch("game_logic.Deck", return_value=stacked_deck("A", "9", "K", "8")):
+            game = Game21()
             game.new_round()
+            game.deal_initial_cards()
         self.assertEqual(game.state, RoundState.ROUND_OVER)
         self.assertEqual(game.result, Result.PLAYER_WIN)
 
     def test_hit_does_nothing_after_round_over(self):
         game = game_with(["K", "8"], ["10", "8"], ["2"])
         game.stand()
-        game.hit()
+        game.player_hit()
         self.assertEqual(len(game.player_hand), 2)
 
 

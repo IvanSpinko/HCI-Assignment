@@ -1,18 +1,19 @@
 # Main window of the game (UI part).
-# The window keeps one Game object from model.py, calls its methods when
+# The window keeps one Game21 object from game_logic.py, calls its methods when
 # a button is pressed and then shows the new state with refresh().
 
 import os
+import sys
 
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import (
-    QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMainWindow, QMessageBox,
-    QPushButton, QVBoxLayout, QWidget,
+    QApplication, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMainWindow,
+    QMessageBox, QPushButton, QVBoxLayout, QWidget,
 )
 
 from card_widget import HandWidget
-from model import Game, RoundState
-from theme import BANNER_COLORS, apply_theme
+from game_logic import Game21, RoundState
+from theme import BANNER_COLORS, BANNER_TEXT_COLOR, apply_theme
 
 # folder with card images and icons, the path works on any computer
 ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
@@ -40,7 +41,7 @@ class MainWindow(QMainWindow):
     # creates the window and the game model
     def __init__(self):
         super().__init__()
-        self.game = Game(dealer_auto_play=False)
+        self.game = Game21(dealer_auto_play=False)
         # current theme
         self.current_theme = "dark"
         # the dealer makes one move every 900 milliseconds
@@ -51,12 +52,13 @@ class MainWindow(QMainWindow):
         # load theme
         apply_theme(self, self.current_theme)
         self.resize(900, 700)
-        self.setMinimumSize(380, 660)
-        self.build_ui()
+        # the layout sets the minimum height, so the cards never cover the totals
+        self.setMinimumWidth(380)
+        self.initUI()
         self.refresh()
 
     # builds the widgets
-    def build_ui(self):
+    def initUI(self):
         # theme and help button row
         self.theme_button = self.make_button(
             THEME_BUTTON_ICON[self.current_theme], "T", self.on_toggle_theme
@@ -166,7 +168,7 @@ class MainWindow(QMainWindow):
 
     # Hit button: the player takes a card
     def on_hit(self):
-        self.game.hit()
+        self.game.player_hit()
         self.refresh()
 
     # Stand button: the player stops and the dealer plays
@@ -187,6 +189,7 @@ class MainWindow(QMainWindow):
             if reply != QMessageBox.StandardButton.Yes:
                 return
         self.game.new_round()
+        self.game.deal_initial_cards()
         self.refresh()
 
     # timer for dealer
@@ -268,12 +271,22 @@ class MainWindow(QMainWindow):
 
     # shows the game message, with a colour when the round is over
     def show_banner(self):
+        self.result_label.setText(self.game.message)
         if self.game.result is None:
-            color = "transparent"
+            self.result_label.setStyleSheet("")
         else:
             # colour from theme
             color = BANNER_COLORS[self.current_theme][self.game.result.value]
-        self.result_label.setText(self.game.message)
-        self.result_label.setStyleSheet(
-            f"background-color: {color}; border-radius: 8px;"
-        )
+            self.result_label.setStyleSheet(
+                f"background-color: {color}; color: {BANNER_TEXT_COLOR};"
+            )
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+
+    # macOS only fix for icons appearing
+    app.setAttribute(Qt.ApplicationAttribute.AA_DontShowIconsInMenus, False)
+
+    window = MainWindow()
+    window.show()
+    sys.exit(app.exec())
