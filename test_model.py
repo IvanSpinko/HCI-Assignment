@@ -163,8 +163,9 @@ class TestResult(unittest.TestCase):
 # checks the start of a round
 class TestNewRound(unittest.TestCase):
 
+    # the dealer does not play here, even if the player is dealt 21
     def test_new_round_deals_two_cards_each(self):
-        game = Game()
+        game = Game(dealer_auto_play=False)
         game.new_round()
         self.assertEqual(len(game.player_hand), 2)
         self.assertEqual(len(game.dealer_hand), 2)
