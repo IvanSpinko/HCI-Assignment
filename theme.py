@@ -1,5 +1,5 @@
 # Maksym Marochko 3152029
-# Light and dark themes
+# ADDITIONAL FEATURE: light and dark themes
 # base font 14-16pt
 FONT_SIZE_PT = 14
 RESULT_FONT_SIZE_PT = 18

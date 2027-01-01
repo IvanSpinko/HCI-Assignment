@@ -209,7 +209,7 @@ class MainWindow(QMainWindow):
             "- Equal totals = push (tie)."
         )
 
-    # dark and light
+    # ADDITIONAL FEATURE: switches between the dark and light theme
     def on_toggle_theme(self):
         self.current_theme = "light" if self.current_theme == "dark" else "dark"
         apply_theme(self, self.current_theme)
