@@ -1,3 +1,4 @@
+# Ivan Spinko 3151675
 # Console version of 21 for checking the game logic without the window.
 # Run: python console_game.py
 

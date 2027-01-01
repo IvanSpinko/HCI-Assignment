@@ -1,3 +1,4 @@
+# Ivan Spinko 3151675
 # Unit tests for the game logic in model.py.
 # Run: python -m unittest test_model.py
 

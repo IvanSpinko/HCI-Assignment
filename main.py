@@ -1,3 +1,4 @@
+# Ivan Spinko 3151675
 # Starts the Game of 21 application.
 # Run: python main.py
 

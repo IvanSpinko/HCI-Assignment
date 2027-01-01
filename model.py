@@ -1,3 +1,4 @@
+# Ivan Spinko 3151675
 # Game logic for 21 (no PyQt here, the UI only calls the Game methods).
 
 import random
